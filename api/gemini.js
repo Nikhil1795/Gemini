@@ -35,7 +35,7 @@ export default async function handler(req, res) {
 
         const text = data.candidates?.[0]?.content?.parts?.[0]?.text || null;
         res.status(200).json({ text });
-    } catch (err) {
+    } catch {
         res.status(502).json({ error: "Failed to reach Gemini API" });
     }
 }

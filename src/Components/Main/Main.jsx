@@ -4,6 +4,7 @@ import Fuse from "fuse.js";
 import synonyms from "../synonyms";
 import customQA from "../customQA";
 import colorGroups from "./colorGroups";
+import { findNearestColor } from "./colorMatch";
 import axios from "axios";
 import ColorChips from "./ColorChips"; // ⬅️ import component
 import { assets } from "../../assets/assets";
@@ -93,39 +94,7 @@ function Main() {
         if (hexMatch) {
             const inputHex = "#" + hexMatch[1].toUpperCase();
 
-            // Helper: convert hex → RGB
-            const hexToRgb = hex => {
-                const bigint = parseInt(hex.slice(1), 16);
-                return { r: (bigint >> 16) & 255, g: (bigint >> 8) & 255, b: bigint & 255 };
-            };
-
-            const rgbInput = hexToRgb(inputHex);
-
-            // Helper: color difference (Euclidean)
-            const colorDiff = (rgb1, rgb2) => {
-                const diff = Math.sqrt(
-                    Math.pow(rgb1.r - rgb2.r, 2) +
-                    Math.pow(rgb1.g - rgb2.g, 2) +
-                    Math.pow(rgb1.b - rgb2.b, 2)
-                );
-                return (diff / 441.67) * 100;
-            };
-
-            let nearestColor = null;
-            let nearestGroup = null;
-            let smallestDiff = 9999;
-
-            colorGroupsData.forEach(group => {
-                group.colors.forEach(color => {
-                    const rgbColor = hexToRgb(color["color-hex"]);
-                    const diff = colorDiff(rgbInput, rgbColor);
-                    if (diff < smallestDiff) {
-                        smallestDiff = diff;
-                        nearestColor = color;
-                        nearestGroup = group;
-                    }
-                });
-            });
+            const { nearestColor, nearestGroup, deltaE } = findNearestColor(inputHex, colorGroupsData);
 
             if (nearestColor) {
                 const singleChipGroup = {
@@ -133,7 +102,7 @@ function Main() {
                     colors: [nearestColor],
                 };
 
-                const similarity = (100 - smallestDiff).toFixed(2);
+                const similarity = Math.max(0, 100 - deltaE).toFixed(2);
 
                 setChatHistory(prev => [
                     ...prev,
