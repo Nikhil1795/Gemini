@@ -219,14 +219,9 @@ function Main() {
             botResponse = customQuestionMatch[0].item.answer;
         } else {
             try {
-                const response = await axios.post(
-                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=${import.meta.env.VITE_GEMINI_API_KEY}`,
-                    { contents: [{ parts: [{ text: question }] }] }
-                );
+                const response = await axios.post("/api/gemini", { question });
 
-                botResponse =
-                    response.data.candidates[0]?.content?.parts[0]?.text ||
-                    "Sorry, I didn’t get that.";
+                botResponse = response.data.text || "Sorry, I didn’t get that.";
 
                 botResponse = botResponse
                     .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")

@@ -29,6 +29,19 @@ vercel login
 vercel --prod
 
 
+## Gemini API key
+
+The Gemini call runs server-side in `api/gemini.js` (a Vercel serverless function) — the key is never sent to the browser.
+
+1. Set `GEMINI_API_KEY` (no `VITE_` prefix) in `.env` for local dev, and in the Vercel project's Environment Variables for deploys.
+2. If this project previously had `VITE_GEMINI_API_KEY` set in the Vercel dashboard, remove it and add `GEMINI_API_KEY` instead.
+3. Local dev needs the `/api` route served alongside Vite, so use the Vercel CLI instead of plain `vite`:
+   ```
+   npm i -g vercel
+   vercel dev
+   ```
+
+
 1. It can autocorrect the questions/ and understands the broken words
 2. It have predefined sysnonyms stored and checks the meaning of each word you enter from the lists
 3. It has predefined list of QA set
